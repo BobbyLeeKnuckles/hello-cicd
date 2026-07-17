@@ -1,0 +1,40 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy nginx to EC2
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -euo pipefail
+
+            sudo dnf install -y -q nginx curl
+
+            curl --fail --silent --show-error --location \
+              "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/index.html" \
+              --output /tmp/index.html
+
+            sudo install -m 0644 /tmp/index.html /usr/share/nginx/html/index.html
+            sudo systemctl enable nginx
+            sudo systemctl restart nginx
+
+            curl --fail --silent --show-error http://127.0.0.1/ \
+              | grep -F "Deployed via GitHub Actions."
