@@ -37,4 +37,5 @@ jobs:
             sudo systemctl restart nginx
 
             curl --fail --silent --show-error http://127.0.0.1/ \
-              | grep -F "Deployed via GitHub Actions."
+              --output /tmp/served-index.html
+            cmp --silent /tmp/index.html /tmp/served-index.html
