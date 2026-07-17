@@ -26,7 +26,7 @@ jobs:
           script: |
             set -euo pipefail
 
-            sudo dnf install -y -q nginx curl
+            sudo dnf install -y -q nginx
 
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/index.html" \
